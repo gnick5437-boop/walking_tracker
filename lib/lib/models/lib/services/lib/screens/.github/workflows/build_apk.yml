@@ -1,0 +1,58 @@
+name: Build Flutter APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Create Android Project Files if Missing
+        run: flutter create .
+
+      - name: Add Android Permissions
+        run: |
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r") as f:
+              s = f.read()
+          perms = [
+              "android.permission.ACTIVITY_RECOGNITION",
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.POST_NOTIFICATIONS",
+          ]
+          tags = "\n".join(f"<uses-permission android:name=\"{x}\"/>" for x in perms if x not in s)
+          if tags:
+              s = s.replace("<manifest", "<manifest", 1)
+              idx = s.find(">") + 1
+              s = s[:idx] + "\n    " + tags.replace("\n", "\n    ") + s[idx:]
+              with open(p, "w") as f:
+                  f.write(s)
+          '
+
+      - name: Get Dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: walking-tracker-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
