@@ -1,0 +1,19 @@
+name: walking_tracker
+description: Daily walking steps, distance, calories, charts, goals, badges, and GPS route tracking.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pedometer: ^4.0.1
+  geolocator: ^12.0.0
+  fl_chart: ^0.69.0
+  shared_preferences: ^2.2.3
+  flutter_local_notifications: ^17.2.2
+
+flutter:
+  uses-material-design: true
